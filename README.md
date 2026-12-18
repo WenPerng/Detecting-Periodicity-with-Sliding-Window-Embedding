@@ -16,6 +16,7 @@ In this project, we look at the theory behind the sliding-window embedding, and 
 Methods for identifying periodicity within a time series should be robust against noise, damping, trending, limited sampling density, and be waveform-agnostic. Existing methods include comparing against sinusoidal bases, comparing against user-specified reference curves, and spectral-based.
 
 The SW1PerS algorithm proposed by Perea--Deckard--Haase--Harer (2015) [[1]](#references) utilizes the one-dimensional persistent homology between snippets of the time series to identify periodicities in a shape-agnostic, damping resistent manner. The algorithm builds upon the sliding-window embedding [[2]](#references) that maps a function $f:[0,2\pi]\rightarrow\mathbb{R}$ into
+
 $$
 \begin{equation}
     \mathrm{SW}_{M,\tau}f(t) \vcentcolon= \left[\begin{matrix}
@@ -23,9 +24,11 @@ $$
     \end{matrix}\right],
 \end{equation}
 $$
+
 where $M+1$ is the dimension of the embedding space and $\tau > 0$ is a time delay.
 
 Specifically, SW1PerS first performs the normalized and mean-centered embedding $\mathcal{E}$:
+
 $$
 \begin{align}
     \mathcal{E}_{M,\tau}f(t) &\vcentcolon= \left(\mathcal{N} \circ \mathcal{C} \circ \mathrm{SW}_{M,\tau}\right)f(t), \\
@@ -33,6 +36,7 @@ $$
     \mathcal{C}(\boldsymbol{x}) &\vcentcolon= \boldsymbol{x} - \frac{\boldsymbol{x}^\mathsf{T} \boldsymbol{1}}{M + 1} \boldsymbol{1},
 \end{align}
 $$
+
 where $\boldsymbol{1}$ is the $(M+1) \times 1$ vector of ones, $\mathcal{C}:\mathbb{R}^{M+1}\rightarrow\mathbb{R}^{M+1}$ is the mean-centering map, and $\mathcal{N}$ is the normalization map. Then, the algorithm specify parameters:
 
 - $L$: The degree, equivalent to the number of cycles within the interval $t \in [0,2\pi)$. For example, $f(t) = \cos(Lt)$ is of degree $L$.
@@ -41,11 +45,13 @@ where $\boldsymbol{1}$ is the $(M+1) \times 1$ vector of ones, $\mathcal{C}:\mat
 - A prime $p$ that does not divide $2\pi/L$, with which we compute the homology over $\mathbb{F}_p$, chosen to be $p=11$ by default.
 
 A point cloud is formed by sampling $\mathcal{E}_{M,\tau}f(t)$ over the points
+
 $$
 \begin{equation}
     t \in \left\{k \cdot \frac{2\pi - M\tau}{N-1}: k=0\sim N-1\right\},
 \end{equation}
 $$
+
 where $N$ is the number of sampled points, set to $200$ by default. Last, from the point cloud formed, the algorithm generates the Vietoris--Rips filtration and compute its dominant one-dimensional persistent homology $P\!H_1$, say $(b,d)$. Last, a $L$-periodicity score is given, typically set to $(d-b) / \sqrt{3}$: the smaller the score is, the less $L$-periodic the function is, and vice versa for larger scores.
 
 This methodology is intuitive. Each $t$ of the sliding-window embedding embeds a discretized window $[t,t+M\tau]$ of the signal into an $(M+1)$-dimensional space. If the signal does have periodicity, then the embedding goes back to itself, and forms a loop. The dominance of such a loop is then measured via the periodicity score. The embedding should be shape agnostic in the sense that the mean-centering removes the trending of the signal, and the normalization makes the embedding scale-agnostic.
@@ -74,6 +80,7 @@ In this section, we discuss theoretical questions about the sliding-window embed
 > For $f(t) = \cos(t)$, show that the sliding-window point cloud lies on an ellipse in a $2$-plane of $\mathbb{R}^{M + 1}$, and compute its semi-axes as functions of $M$ and $\tau$.
 
 Let us write down explicitly the sliding-window point cloud: by the identity $\cos(x + y) = \cos(x)\cos(y) - \sin(x)\sin(y)$,
+
 $$
 \begin{align}
     \mathrm{SW}_{M,\tau}f(t) = \left[\begin{matrix}
@@ -86,7 +93,9 @@ $$
     &= \cos(t) \boldsymbol{u} - \sin(t) \boldsymbol{v}. \notag
 \end{align}
 $$
+
 The locus $t \mapsto \mathrm{SW}_{M,\tau}f(t)$ is an ellipse. The two spanning vector are defined as
+
 $$
 \begin{equation}
     \boldsymbol{u} = \left[\begin{matrix}
@@ -97,19 +106,25 @@ $$
     \end{matrix}\right].
 \end{equation}
 $$
+
 It is trivial to see that the two vectors $\boldsymbol{u}$ and $\boldsymbol{v}$ are linearly independent, thus spanning an ellipse over a $2$-plane. However, the two vectors are not necessarily perpendicular. To further obtain the semi-axes of the ellipse, we rewrite the embedding as
+
 $$
 \mathrm{SW}_{M,\tau}f(t) = \left[\boldsymbol{u}, \boldsymbol{v}\right] \left[\begin{matrix}
     \cos(t) \\ -\sin(t)
 \end{matrix}\right] =\vcentcolon M \cdot \boldsymbol{x}(t)
 $$
+
 The matrix $M \vcentcolon= [\boldsymbol{u}, \boldsymbol{v}]$ has the singular value decomposition (SVD) $M = U\Sigma V^\mathsf{T}$. Plugging the SVD back into the embedding, we obtain
+
 $$
 \mathrm{SW}_{M,\tau}f(t) = U \Sigma (V^\mathsf{T}\boldsymbol{x}).
 $$
+
 Since $V$ is a $2\times2$ orthogonal matrix, $V^\mathsf{T}\boldsymbol{\boldsymbol{x}}$ is simply a vector of the form $[\cos(t + \phi); -\sin(t + \phi)]$, $U$ is also orthogonal and has column vectors that are the semi-axes to the ellipse, and $\Sigma$ is the length of the semi-axes.
 
 Before any further calculations, let us introduce the following identity:
+
 $$
 \begin{align}
     \sum_{k=0}^{M} \cos(t + k\tau) &= \mathbf{Re}\left\{\sum_{k=0}^{M} \mathrm{e}^{\mathrm{i}(t + k\tau)}\right\} \notag\\
@@ -118,7 +133,9 @@ $$
     &= \frac{\sin\left(\frac{M+1}{2}\tau\right)}{\sin\left(\frac{1}{2}\tau\right)} \cos\left(t + \frac{M}{2}\tau\right).
 \end{align}
 $$
+
 By standard procedures to SVD, we first consider the eigenvalue decomposition to $M^\mathsf{T}M$:
+
 $$
 \begin{align*}
     M^\mathsf{T}M &= \left[\begin{matrix}
@@ -127,7 +144,9 @@ $$
     \end{matrix}\right] = V \Sigma^\mathsf{T} \Sigma V^\mathsf{T},
 \end{align*}
 $$
+
 where by applying the identity above we can obtain
+
 $$
 \begin{align*}
     \boldsymbol{u}^\mathsf{T} \boldsymbol{u} &= \sum_{k=0}^{M} \cos^2(k\tau) = \sum_{k=0}^{M} \left(\frac{1}{2} + \frac{1}{2}\cos(2k\tau)\right) = \frac{M+1}{2} + \frac{\sin\left((M+1)\tau\right)}{2 \sin\left(\tau\right)} \cos\left(M\tau\right), \\
@@ -137,7 +156,9 @@ $$
     \boldsymbol{u}^\mathsf{T} \boldsymbol{v} &= \sum_{k=0}^{M} \cos(k\tau) \sin(k\tau) = \sum_{k=0}^{M} \frac{1}{2}\sin(2k\tau) = \frac{\sin\left((M+1)\tau\right)}{2 \sin\left(\tau\right)} \sin\left(M\tau\right).
 \end{align*}
 $$
+
 Thus, by restricting $\Sigma$ to be $2\times 2$, we have
+
 $$
 \begin{align}
     &M^\mathsf{T}M = \frac{M+1}{2}I + \frac{\sin\left((M+1)\tau\right)}{2 \sin\left(\tau\right)} \left[\begin{matrix}
@@ -159,7 +180,9 @@ $$
     \end{dcases}
 \end{align}
 $$
+
 This is easily obtained by noting that the last matrix on the first line is a reflection matrix. Finally, we can deduce the semi-axes $U = [\boldsymbol{u}', \boldsymbol{v}']$:
+
 $$
 \begin{align}
     &U = M V \Sigma^{-1} = \left[\begin{matrix}
@@ -178,6 +201,7 @@ $$
     \end{matrix}\right].
 \end{align}
 $$
+
 It is easily checked that $\boldsymbol{u}'$ and $\boldsymbol{v}'$ are normalized.
 
 ### Question 2
@@ -186,18 +210,23 @@ It is easily checked that $\boldsymbol{u}'$ and $\boldsymbol{v}'$ are normalized
 From the previous discussion, we know that the geometry of the sliding-window embedding of $f(t) = \cos(t)$ is simply an ellipse in $\mathbb{R}^{M+1}$.
 
 To reiterate, the ellipse has semi-axes of length
+
 $$
 \sigma_+ = \sqrt{\frac{M+1}{2} + \frac{\sin\left((M+1)\tau\right)}{2 \sin\left(\tau\right)}} \text{ and } \sigma_- = \sqrt{\frac{M+1}{2} - \frac{\sin\left((M+1)\tau\right)}{2 \sin\left(\tau\right)}},
 $$
+
 respectively. They are of the same length when $(M+1)\tau \equiv 0\mod\pi$, say, $\tau = 2\pi/(M+1)$.
 
 Adamaszek--Adams [[3]](#references) showed that the homotopy of the Vietoris--Ripse complex of $S^1$ is
+
 $$
 \begin{equation}
     \mathrm{VR}_{<}(S^1;\overline{r}) \simeq S^{2\ell + 1} : \frac{\ell}{2\ell+1} < \overline{r} \le \frac{\ell + 1}{2 (\ell + 1) + 1} \text{ for some $\ell \in \mathbb{N}_0$},
 \end{equation}
 $$
+
 where $\overline{r}$ is with respect to the circle's intrinsic metric with the circumference being $1$. Taking $\ell = 0$, we see that the one-dimensional homology has a lifetime of $r \in [0,1/3)$. Taking an extrinsic view of $S^1 \hookrightarrow \mathbb{R}^2$, where the circle has radius $R$, we have that the bar of $H_1$ being
+
 $$
 \begin{equation}
     P\!H_1\left(\mathrm{VR}_{<}(S^1;r)\right) = \left\{\left[0,2R\sin\frac{\pi}{3}\right)\right\} = \left\{\left[0,\sqrt{3}R\right)\right\}.
@@ -205,12 +234,15 @@ $$
 $$
 
 Let $E$ be an ellipse with semi-major and semi-minor axes of length $A$ and $B$, respectively. Adamaszek--Adams--Reddy [[4]](#references) show that if the ellipse is of small eccentricity, viz.,
+
 $$
 \begin{equation}
     1 < \frac{A}{B} \le \sqrt{2},
 \end{equation}
 $$
+
 then we have the homotopy euivalence
+
 $$
 \begin{equation}
     \mathrm{VR}_{<}(E;r) \simeq \begin{dcases}
@@ -219,24 +251,31 @@ $$
     \end{dcases}
 \end{equation}
 $$
+
 where
+
 $$
 \begin{equation}
     r_1 = \frac{4\sqrt{3} AB^2}{A^2 + 3B^2} \text{ and } r_2 = \frac{4\sqrt{3} A^2B}{3A^2 + B^2}.
 \end{equation}
 $$
+
 The metric is with respect to $\mathbb{R}^2$. Therefore, the bar of $H_1$ of an ellipse $E_{M,\tau}$ with semi-axes $\sigma_+$ and $\sigma_-$ parameterized by $M$ and $\tau$ is
+
 $$
 \begin{equation}
     P\!H_1\left(\mathrm{VR}_{<}(E_{M,\tau};r)\right) = \left\{\left[0,r_1\right)\right\} = \left\{\left[0,\frac{4\sqrt{3} AB^2}{A^2 + 3B^2}\right)\right\},
 \end{equation}
 $$
+
 where we $A = \max\{\sigma_+,\sigma_-\}$ and $B = \min\{\sigma_+,\sigma_-\}$. Note that we can also represent it as
+
 $$
 \begin{equation}
     P\!H_1\left(\mathrm{VR}_{<}(E_{M,\tau};r)\right) = \left\{\left[0,\min\left\{\frac{4\sqrt{3} \sigma_+ \sigma_-^2}{\sigma_+^2 + 3\sigma_-^2}, \frac{4\sqrt{3} \sigma_- \sigma_+^2}{\sigma_-^2 + 3\sigma_+^2}\right\}\right)\right\}.
 \end{equation}
 $$
+
 The case for the circle is simply a special case of the ellipse where $(M+1)\tau \equiv 0 \mod \pi$ and setting the radius to $R = \sqrt{(M+1)/2}$.
 
 <p align="center">
@@ -255,17 +294,21 @@ Theoretically, we would expect the birth time to be $0$ and the death time to be
 Let us take a detour and discuss the effects of finite-$N$.
 
 The simulations are performed by replacing $E_{M,\tau}$ by a uniformly sampled (in $t$) set $X_N \subset E_{M,\tau}$ with size $N=200$. The topology that we comput the homology over is in fact
+
 $$
 \mathrm{VR}_{<}\left(X_N;r\right).
 $$
+
 Luckily, as $N\rightarrow\infty$, the result of $X_N$ should converge to that of $E_{M,\tau}$ by stability [[2]](#references).
 
 - Finite-$N$ birth time:
     
     When the embeddings are elliptic, the birth time of $H_1$ for finite $N$ is the distance $r$ such that $X_N$ is connected. The largest spacing between two points occurs at the semi minor-axis of the ellipse, where the spacing has a simple heuristic approximation
+    
     $$
     b = A \cdot 2\sin\left(\frac{\pi}{N}\right).
     $$
+    
     This is the theoretical value of the birth time for finite $N$ that is plotted as the solid blue curve on the left of the top figure. It is indeed a good fit to the experimental values.
 
 - Finite-$N$ death time:
@@ -275,23 +318,29 @@ Luckily, as $N\rightarrow\infty$, the result of $X_N$ should converge to that of
     This curve is a good fit, nevertheless, there are still plenty of outliers that has death time strictly greater than what is given by the curve. Although a strict upper bound to these death times cannot be given for all $\tau$'s, there are readily closed form solution for $\tau$'s being half-integer multiples of $\tau_\star$.
 
     For the case of circular embeddings of radius $R$, the homotopy of the finite sample is given by [[5]](#references) [[6]](#references):
+    
     $$
     \begin{equation}
         \mathrm{VR}_{<}\left(X_N;r\right) \simeq S^{2\ell + 1} : \frac{\ell}{2\ell + 1} < \frac{a}{N} \le \frac{\ell + 1}{2(\ell + 1) + 1} \text{ for some $\ell \in \mathbb{N}_0$},
     \end{equation}
     $$
+    
     where two points are connected if they are at most $a$ steps away on the circle, and it relates to the Euclidean distance of $r$ by
+    
     $$
     \begin{equation}
         r = 2R\sin\left(\frac{\pi a}{N}\right)
     \end{equation}
     $$
+    
     Thus, numerically, we have that the bar of $H_1$ of a uniformly and finitely sampled $S^1$ being
+    
     $$
     \begin{equation}
         P\!H_1\left(\mathrm{VR}_{<}\left(X_N;r\right)\right) = \left\{\sqrt{\frac{M+1}{2}} \left[2\sin\left(\frac{\pi}{N}\right), 2\sin\left(\frac{\pi\left\lceil N/3\right\rceil}{N}\right)\right)\right\}.
     \end{equation}
     $$
+    
     Due to the ceiling function, the death time actually exceeds $\sqrt{3}R$ by a bit, this is shown by the two green dashed lines in the right figure above. This justifies our default value of $N = 200$, so that the death time is the largest at $\tau = \tau_\star$.
     
 Note that as we have expected, the one-dimensional homology of the Vietoris--Rips complex of $X_N$ converges to that of $S^1$ as $N\rightarrow \infty$.
@@ -302,20 +351,25 @@ Finally, remember that the embedding we consider here is $\mathrm{SW}_{M,\tau}$,
 > Explain why a trigonometric polynomial of degree $L$ embeds into a subspace of dimension at most $2L$.
 
 A trigonometric polynomial of degree $L$ is of the form
+
 $$
 \begin{equation}
     f(t) = \sum_{n=0}^{L} a_n \cos(nt) + b_n \sin(nt).
 \end{equation}
 $$
+
 The naming of this finite Fourier series as a polynomial of degree $L$ is by the fact that both $\cos(nt)$ and $\sin(nt)$ can be written as a degree $n$ polynomial in $\cos(t)$ and $\sin(t)$.
 
 By the linearity of $\mathrm{SW}_{M,\tau}$, the sliding-window embedding is easily calculated to be
+
 $$
 \begin{equation}
     \mathrm{SW}_{M,\tau} f(t) = \sum_{n=0}^{L} \cos(nt) \left(a_n \boldsymbol{u}_n + b_n \boldsymbol{v}_n\right) + \sin(nt) \left(b_n \boldsymbol{u}_n - a_n \boldsymbol{v}_n\right),
 \end{equation}
 $$
+
 where
+
 $$
 \begin{equation}
     \boldsymbol{u}_n = \left[\begin{matrix}
@@ -326,6 +380,7 @@ $$
     \end{matrix}\right].
 \end{equation}
 $$
+
 The vector $\boldsymbol{u}_0$ and $\{\boldsymbol{u}_n,\boldsymbol{v}_n\}_{n=1}^{L}$ are the basis to the embedding. $\boldsymbol{u}_0$ has a fixed length over $t$, hence the space the embedding actually occupies is an affine subspace whose basis are $\{\boldsymbol{u}_n,\boldsymbol{v}_n\}_{n=1}^{L}$.
 
 It is immediate to see that this subspace has dimension at most $2L$. The next question will be when is the dimension exactly $2L$? And when will these vectors be mutually orthogonal? Let us invoke the results from [[2, Proposition 5.1, 5.2, 5.5]](#references):
@@ -336,15 +391,19 @@ It is immediate to see that this subspace has dimension at most $2L$. The next q
 Refer to the [appendix](#orthogonal-condition-for-bases-of-the-embedding-of-trigonometric-polynomials) for the details.
 
 We call such a function that satisfies $f(x) = f(x + 2\pi / L)$ as ***$\boldsymbol{L}$-periodic***, which are of the form
+
 $$
 f(t) = \sum_{n = 0}^{N} a_n\cos(nLt) + b_n\sin(nLt).
 $$
+
 Using the results above, the optimal time delays can be easily deduced to be integer multiples of
+
 $$
 \begin{equation}
     \tau_\star \vcentcolon= \frac{2\pi}{L(M+1)},
 \end{equation}
 $$
+
 where the sliding-window embedding is simply a periodic curve over the $2L$-torus, and the basis vectors $\{\boldsymbol{u}_n,\boldsymbol{v}_n\}_{n=1}^{L}$ are all mutually orthogonal with equal lengths $\sqrt{(M+1)/2}$.
 
 ## Core Tasks
@@ -355,27 +414,33 @@ where the sliding-window embedding is simply a periodic curve over the $2L$-toru
 See the implementation in ``figures.ipynb`` and the section "[Code Implementation and Reproducibility](#code-implementation-and-reproducibility)" for a list of all the functions defined for the implementation of the embedding and the SW1PerS algorithm.
 
 Here we emphasize on the definition of the periodicity score. In the SW1PerS algorithm [[1]](#references), the periodicity score is defined as
+
 $$
 \begin{equation*}
     ps \vcentcolon= 1 - \frac{d^2 - b^2}{3} \in [0,1],
 \end{equation*}
 $$
+
 while the work by Perea--Harer [[2]](#references) defined it as
+
 $$
 \begin{equation*}
     ps \vcentcolon= \frac{d - b}{\sqrt{3}} \in [0,1].
 \end{equation*}
 $$
+
 Which one is better? In brief, we choose the latter definition as it is strictly between $0$ and $1$, and that it gives a cleaner score plot as we will see later.
 
 Why the division over $\sqrt{3}$ for the latter? This definition is under the implication that the birth ($b$) and death ($d$) time of the one-dimensional homology of the embedding is within $[0,\sqrt{3})$. This assumption is only valid when the sampling count $N$ goes to infinity, nevertheless, the lifetime of the $H_1$ bars are still within $\sqrt{3}$.
 
 As we have shown in [question 2](#question-2), the one-dimensional bar for $S^1$ is actually (assuming $R=1$):
+
 $$
 \begin{equation*}
     \left[2\sin\left(\frac{\pi}{N}\right), 2\sin\left(\frac{\pi\left\lceil N/3\right\rceil}{N}\right)\right).
 \end{equation*}
 $$
+
 The length of this interval is strictly smaller than $\sqrt{3}$ for any finite $N$.
 
 This result is for the time series being a single pure tone harmonic, and that we are working only with the sliding-window embedding directly, without point-wise mean-centering and normalization.
@@ -399,6 +464,7 @@ When normalization is applied:
 </p>
 
 From the figures above, we see that the birth and death time at $\tau_\star$ still holds for mean-centered and normalized embeddings of a pure tone signal. We choose $N = 200$ so that the maximum one-dimensional bar has the longest lifetime at $\tau = \tau_\star$. As a consequence, the periodicity score defined in this project is chosen to be
+
 $$
 \begin{equation*}
     ps \vcentcolon= \frac{d-b}{\sqrt{3}}.
@@ -429,9 +495,11 @@ The periodicity score defined suits the task of detecting the periodicity of pur
 > For trigonometric polynomials, scan $M$ and $\tau$ and plot the score as a function of the window length. Compare the best window with the Perea--Harer prediction.
 
 Here we consider a trigonometric polynomial of the form
+
 $$
 f(t) = a_0 + \sum_{\substack{n = 1\\ n\equiv0\mod L}}^{L_{\max}} a_n\cos(nt) + b_n\sin(nt),
 $$
+
 with $L_{\max} = 6$ and $L = 2$. From the theory we have established in [question 3](#question-3) of [*Theory Questions*](#theory-questions), we have to set $M \ge 2 L_{\max} = 12$. Thus, $M = 14$ is again chosen by default. The function itself is as below:
 
 <p align="center">
@@ -442,11 +510,13 @@ with $L_{\max} = 6$ and $L = 2$. From the theory we have established in [questio
 </p>
 
 Considering $f$ being $L$-periodic, when mean-centering is applied, the mean
+
 $$
 \begin{equation*}
     \frac{1}{M+1} \left\langle \mathrm{SW}_{M,\tau}f(t) , \boldsymbol{1}\right\rangle \boldsymbol{1}
 \end{equation*}
 $$
+
 is removed from the signal. The mean is a constant in $t$ if and only if $\boldsymbol{1}$ is orthogonal to $\{\boldsymbol{u}_n,\boldsymbol{v}_n\}_{n=1}^{L}$, which occurs when $\tau$ is a multiple of $\tau_\star$.
 
 
@@ -469,6 +539,7 @@ Correspondingly, we can organize the information into its periodicity score:
 </p>
 
 The curve above is graphed against the window size
+
 $$
 \begin{equation}
     w \vcentcolon = M\tau.
@@ -509,20 +580,27 @@ We can use the periodogram as a detector for the optimal $L$, i.e., it helps us 
 One can expect that if the fundamental frequency found is correct, then the periodicity score should degrade as an artifact of the increasing noise level. Since our periodicity score is defined proportionally to the lifetime of the one-dimensional persistent homology, we can bound the degradation.
 
 From the stability of persistence diagrams, we know that
+
 $$
 \frac{\sqrt{3}}{2} \left|ps(X) - ps(Y)\right| \le d_{\mathrm{B}}(P\!H_1(X) - P\!H_1(Y)) \le 2 d_{\mathrm{H}}(X,Y),
 $$
+
 where $X$ and $Y$ are two point clouds, $d_{\mathrm{B}} is the bottleneck distance betweem two persistence diagrams, and $d_{\mathrm{H}}$ is the Hausdorff distance between two spaces. Suppose $X$ is the noiseless embedding, and $Y$ is the noisy embedding. The additive Gaussian noise with noise level (standard deviation) $\sigma$ changes the sliding-window embedding by an error vector $\boldsymbol{e} \in \mathbb{R}^{M+1}$, where each entry is $\mathcal{N}(0,\sigma^2)$. The centering is non-expansive, but reduces the degrees of freedom of the error: the norm-square of the error follows $\|\widetilde{e}\|^2 \sim \sigma^2\chi^2_M$. The normalization is about:
+
 $$
 \left\|\frac{\boldsymbol{x}}{\|\boldsymbol{x}\|} - \frac{\boldsymbol{x} + \widetilde{e}}{\|\boldsymbol{x} + \widetilde{e}\|}\right\| \le \frac{1}{\sqrt{(M + 1) / 2}} \|\widetilde{e}\| \lesssim \sqrt{2}\sigma\sqrt{\frac{M}{M+1}}.
 $$
+
 Hence, we can bound the Hausdorff distance by
+
 $$
 \begin{equation*}
     d_{\mathrm{H}}(X,Y) \lesssim \sqrt{2}\sigma\sqrt{\frac{M}{M+1}},
 \end{equation*}
 $$
+
 and the deviation in periodicity score is
+
 $$
 \begin{equation*}
     \left|ps(X) - ps(Y)\right| \lesssim \frac{4\sqrt{2}\sigma}{\sqrt{3}}\sqrt{\frac{M}{M+1}},
@@ -554,9 +632,11 @@ Our case of a sum of two incommensurate harmonics is a special case of the more 
 The adapted statement of their results is: If $M \ge 1$ and $0 < \tau \le 2\pi/\max(1,\alpha)$, then the sliding-window point cloud is dense in a space homeomorphic to $\mathbb{T}^2$. For simplicity, let us consider $\alpha > 1$.
 
 The sliding-window embedding can be expanded as
+
 $$
 \mathrm{SW}_{M,\tau}f(t) = \cos(t)\boldsymbol{u}_1 - \sin(t)\boldsymbol{v}_1 + \cos(\alpha t)\boldsymbol{u}_{\alpha} - \sin(\alpha t)\boldsymbol{u}_{\alpha}.
 $$
+
 The two planes of rotation $\mathrm{span}\{\boldsymbol{u}_1, \boldsymbol{v}_1\}$ and $\mathrm{span}\{\boldsymbol{u}_\alpha, \boldsymbol{v}_\alpha\}$ are ***maximally perpendicular*** if $M(\alpha - 1)\tau$ is as close to an integer multiple of $2\pi$ as possible, while $(\alpha-1)\tau \not\in 2\pi \mathbb{N}$ should avoid resonance.
 
 As for the choice of $M$, we follow what is suggested in [[8, Section 5]](#references): For two incommensurate frequencies, we should choose $M = 4$, matching the support of the Fourier transform of $f$. This choice is robust in practice.
@@ -580,6 +660,7 @@ For example, a good choice of time delay will $\tau = 5.68$, where we can have t
 </p>
 
 The persistent homologies in the figure above are
+
 $$
 P\!H_1 = \left\{[0.7276, 2.7848), [0.7522, 2.7230)\right\} \text{ and } P\!H_2 = \left\{[1.1983, 2.8604)\right\}.
 $$
@@ -639,12 +720,15 @@ A natural application of the periodicity score is to define a threshold for dete
 Here we use persistent cohomology to give the sliding-window point cloud a circular coordinate [[11]](#references), [[12]](#references). In brief, cohmologies are dual to homologies, a ***cocycle*** in the cohomology maps a cycle (along with its equivalence class under the homology) to the field. 
 
 To be more specific, a cochain $C^k$ is defined as
+
 $$
 \begin{equation}
     C^k = \mathrm{Hom}(C_k,\mathbb{Z}).
 \end{equation}
 $$
+
 The differential operator $\delta_k: C^k \rightarrow C^{k+1}$ between cochains is defined as $\delta_k\alpha(c) = \alpha(\partial_{k+1} c)$ for any $\alpha \in C^k$ and $c \in C_{k+1}$. Since $\partial^2=0$, we have $\delta^2 = 0$, and the $k$-dimensional cohomology is defined as
+
 $$
 \begin{equation}
     H^k \vcentcolon= \mathrm{ker}(\delta_k) / \mathrm{im}(\delta_{k-1}).
@@ -775,6 +859,7 @@ $\mathbb{Z}$-Bundles. In: Baas, N., Carlsson, G., Quick, G., Szymik, M., Thaule,
 
 ### Orthogonal Condition for Bases of the Embedding of Trigonometric Polynomials
 The results in [question 3](#question-3) uses the inner products below:
+
 $$
 \begin{align*}
     \boldsymbol{u}_n^\mathsf{T} \boldsymbol{u}_m &= \frac{\sin\left((M+1) \frac{n+m}{2} \tau\right)}{2 \sin\left(\frac{n+m}{2} \tau\right)} \cos\left(M \frac{n+m}{2} \tau\right) + \frac{\sin\left((M+1) \frac{n-m}{2} \tau\right)}{2 \sin\left(\frac{n-m}{2} \tau\right)} \cos\left(M \frac{n-m}{2} \tau\right), \\
@@ -782,6 +867,7 @@ $$
     \boldsymbol{v}_n^\mathsf{T} \boldsymbol{v}_m &= \frac{\sin\left((M+1) \frac{n-m}{2} \tau\right)}{2 \sin\left(\frac{n-m}{2} \tau\right)} \cos\left(M \frac{n-m}{2} \tau\right) - \frac{\sin\left((M+1) \frac{n+m}{2} \tau\right)}{2 \sin\left(\frac{n+m}{2} \tau\right)} \cos\left(M \frac{n+m}{2} \tau\right).
 \end{align*}
 $$
+
 Suppose the trigonometric polynomial $f$ satisfies $f(x) = f(x + 2\pi/L)$, then we have that $n|L$ and $m|L$. Hence, to let all three inner products be zero, it is sufficient to have $(M+1)L\tau \equiv 0 \mod 2\pi$.
 
 Note that $ML\tau \equiv 0 \mod 2\pi$ also allows the inner products to vanish. However, since what we require is really to have $a_n\boldsymbol{u}_n + b_n \boldsymbol{v}_n$ and $b_n \boldsymbol{u}_n - a_n\boldsymbol{v}_n$ be mutually orthogonal and having the same length for all $a_n$ and $b_n$, $(M+1)L\tau \equiv 0 \mod 2\pi$ is the right choice.
@@ -791,24 +877,30 @@ Note that $ML\tau \equiv 0 \mod 2\pi$ also allows the inner products to vanish. 
 As discussed in [task 1](#task-1), to predict the longest $H_1$ bar, we need to first find the Vietoris--Rips filtration formed from the samples of the normalized and mean-centered sliding-window embedding of $f(t) = \cos(t)$.
 
 The mean of $\boldsymbol{x} = \mathrm{SW}_{M,\tau}f(t)$ is
+
 $$
 \begin{align*}
     \overline{\boldsymbol{x}} \vcentcolon= \frac{\boldsymbol{x}^\mathsf{T} \boldsymbol{1}}{M+1} \boldsymbol{1} &= \frac{\boldsymbol{1}}{M+1} \sum_{k=0}^{M} \cos(t + k\tau) \\
     &= \frac{\boldsymbol{1}}{M+1} \frac{\sin\left(\frac{M+1}{2}\tau\right)}{\sin\left(\frac{1}{2}\tau\right)} \cos\left(t + \frac{M}{2}\tau\right).
 \end{align*}
 $$
+
 The squared norm to the mean-centered sliding-window embedding is
+
 $$
 \begin{equation*}
     \left\|\mathcal{C}(\boldsymbol{x})\right\|^2 = \frac{M+1}{2} + \frac{\sin\left((M+1)\tau\right)}{2 \sin\left(\tau\right)} \cos\left(2t + M\tau\right) - \frac{1}{2}\left(\frac{\sin\left(\frac{M+1}{2}\tau\right)}{\sin\left(\frac{1}{2}\tau\right)} \cos\left(t + \frac{M}{2}\tau\right)\right)^2.
 \end{equation*}
 $$
+
 The two terms above are quite messy. However, notice that if $\tau$ is chosen such that
+
 $$
 \begin{equation}
     \tau = \tau_\star \vcentcolon= \frac{2\pi}{M+1} \Rightarrow (M+1)\tau \equiv 0 \mod2\pi,
 \end{equation}
 $$
+
 the mean reduces to $\overline{\boldsymbol{x}} = \boldsymbol{0}$, and the squared norm reduces to $(M+1)/2$. One can also see that $\tau = \tau_\star$ guarantees $\boldsymbol{u} \perp \boldsymbol{v}$ and $\|\boldsymbol{u}\| = \|\boldsymbol{v}\| = \sqrt{(M+1)/2}$, i.e., $\boldsymbol{u}' = \sqrt{2/(M+1)} \boldsymbol{u}$ and $\boldsymbol{v}' = \sqrt{2/(M+1)} \boldsymbol{v}$.
 
 ### Birth Time of Trigonometic Polynomial
@@ -816,29 +908,38 @@ the mean reduces to $\overline{\boldsymbol{x}} = \boldsymbol{0}$, and the square
 Here we dig into more details of what we glossed over in [task 2](#task-2).
 
 Consider $f$ an $L$-periodic function
+
 $$
 f(t) = \sum_{\substack{n=0\\ n\equiv0\mod L}}^{L_{\max}} a_n\cos(nt) + b_n\sin(nt).
 $$
+
 Its sliding-window embedding at $L(M+1)\tau = 2\pi$ is
+
 $$
 \begin{align*}
     \mathrm{SW}_{M,\tau}f(t) &= \sum_{\substack{n=0\\ n\equiv0\mod L}}^{L_{\max}} \cos(nt) \left(a_n \boldsymbol{u}_n + b_n \boldsymbol{v}_n\right) + \sin(nt) \left(b_n \boldsymbol{u}_n - a_n \boldsymbol{v}_n\right) \\
     &= \sum_{\substack{n=0\\ n\equiv0\mod L}}^{L_{\max}} r_n \left(\cos(nt) \boldsymbol{x}_n + \sin(nt) \boldsymbol{y}_n\right),
 \end{align*}
 $$
+
 with $a_n + \mathrm{i}b_n = r_n\exp(\mathrm{i}\alpha_n)$, the basis $\boldsymbol{x}_n \perp \boldsymbol{y}_n$, and $\|\boldsymbol{x}_n\| = \|\boldsymbol{y}_n\| = \sqrt{(M+1)/2}$.
 
 Let us invoke [[2, Theorem 5.6]](#references) in its full generality: For $f$ being $L$-periodic and $L(M+1)\tau = 2\pi$, there exists an ***orthonormal*** set
+
 $$
 \left\{\widetilde{\boldsymbol{x}}_n, \widetilde{\boldsymbol{y}}_n \in \mathbb{R}^{M+1}:1 \le n \le L_{\max}, n\equiv 0 \mod L\right\}
 $$
+
 such that
+
 $$
 \begin{equation}
     \mathcal{E}_{M,\tau}f(t) = \left(\mathcal{N} \circ \mathcal{C} \circ \mathrm{SW}_{M,\tau}\right) f(t) = \sum_{\substack{n=1\\n\equiv0\mod L}}^{L_{\max}} \widetilde{r}_n \left(\cos(nt) \widetilde{\boldsymbol{x}}_n + \sin(nt) \widetilde{\boldsymbol{y}}_n\right),
 \end{equation}
 $$
+
 where
+
 $$
 \begin{equation}
     \widetilde{r}_n = \frac{r_n}{\sqrt{r_1^2 + r_2^2 + \ldots + r_N^2}}.
@@ -846,6 +947,7 @@ $$
 $$
 
 From this parameterization of the point cloud, one can immediately obtain the birth time at $\tau_\star$ with finite sampling $N$ as
+
 $$
 \begin{equation}
     b(\tau_\star) = 2\sin\left(\frac{\pi}{N}\right) \sqrt{\sum_{\substack{n=1 \\ n\equiv0\mod L}}^{L_{\max}} \left(n \widetilde{r}_n\right)^2}
