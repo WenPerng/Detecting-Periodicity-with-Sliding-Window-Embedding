@@ -7,6 +7,8 @@ Department of Electrical & Computer Engineering, University of Illinois, Urbana-
 
 This ``README.md`` file is the report to the final project of the course ***ECE598 Introduction to Topological Data Analysis*** offered in Fall 2026 by Prof. [Yuliy Baryshnikov](https://ymb.web.illinois.edu/) at the University of Illinois, Urbana-Champaign. The notebook ``figures.ipynb`` generates all the figures used in this report. The powerpoint ``TDA_final_proj_presentation.pptx`` is the slides to the presentation.
 
+> Note: Some $\LaTeX$ displays are not rendered correctly with GitHub's Markdown parser. For the corret render, one should use a less strict Markdown previewer such as VSCode's.
+
 ## Abstract
 The ***SW1PerS*** algorithm [[1]](#references) embeds snippets of a time series signal in a high-dimensional space via the sliding-window embedding [[2]](#references). By analyzing the topology of this embedding, specifically its one-dimensional persistent homology, one is able to detect the periodicity and other properties of the time series in a shape-agnostic way.
 
